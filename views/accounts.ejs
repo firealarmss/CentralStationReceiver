@@ -1,0 +1,34 @@
+<h1>Accounts</h1>
+<p><a class="btn" href="/accounts/new">+ Add Account</a></p>
+
+<table class="table">
+    <thead>
+    <tr>
+        <th>Account #</th>
+        <th>Name</th>
+        <th>Enabled</th>
+        <th>Phones</th>
+        <th></th>
+    </tr>
+    </thead>
+    <tbody>
+    <% accounts.forEach(a => { %>
+        <tr>
+            <td><code><%= a.id %></code></td>
+            <td><%= a.name %></td>
+            <td>
+              <span class="badge <%= a.enabled ? 'ok' : 'muted' %>">
+                <%= a.enabled ? 'Enabled' : 'Disabled' %>
+              </span>
+            </td>
+            <td><%= (a.toPhones || []).join(', ') %></td>
+            <td>
+                <a class="btn" href="/accounts/<%= a.id %>">Edit</a>
+                <form method="post" action="/accounts/<%= a.id %>/delete" style="display:inline" onsubmit="return confirm('Delete account <%= a.id %>?')">
+                    <button class="btn danger" type="submit">Delete</button>
+                </form>
+            </td>
+        </tr>
+    <% }) %>
+    </tbody>
+</table>

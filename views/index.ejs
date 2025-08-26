@@ -1,0 +1,60 @@
+<h1>Live Events</h1>
+<ul id="events" class="list"></ul>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const ul = document.getElementById('events');
+        const socket = window.__SOCKET__; // created in layout
+
+        if (!ul || !socket) {
+            console.error('Missing #events or socket');
+            return;
+        }
+
+        function kindFromCode(e) {
+            const code = parseInt(e.e, 10);
+            if ([110,115].includes(code)) return 'fire';
+            if ([300,301,302,308,310,311,321,322,326,327,330,380].includes(code)) return 'trouble';
+            if ([600,604].includes(code)) return 'drill';
+            if ([602,608].includes(code)) return 'test';
+            if ([570].includes(code)) return 'disable';
+            return 'general';
+        }
+        function fmtTs(e) {
+            try {
+                if (typeof e.ts === 'number' && isFinite(e.ts)) {
+                    const d = new Date(e.ts * (e.ts < 2e10 ? 1000 : 1));
+                    return d.toLocaleString();
+                }
+            } catch {}
+            return new Date().toLocaleString();
+        }
+        function renderItem(e) {
+            const li = document.createElement('li');
+            li.className = `event ${e.allowed ? 'allowed' : 'blocked'} kind-${kindFromCode(e)} status-${e.status}`;
+            const zoneLabel = e.zoneAlias ? `${e.zoneAlias} (Zone ${e.z})` : `Zone ${e.z}`;
+            const top = document.createElement('div'); top.className = 'top';
+            const meta = document.createElement('div'); meta.className = 'meta';
+            const right = document.createElement('div'); right.className = 'ts'; right.textContent = fmtTs(e);
+            const acc = document.createElement('span'); acc.className = 'badge acc'; acc.textContent = e.id;
+            const desc = document.createElement('span'); desc.className = 'desc'; desc.textContent = `${e.description} ${e.status}`;
+            const state = document.createElement('span'); state.className = 'badge ' + (e.allowed ? 'ok' : 'muted'); state.textContent = e.allowed ? 'Notified' : 'Filtered';
+            meta.append(acc, desc, state); top.append(meta, right);
+            const sub = document.createElement('div'); sub.className = 'sub'; sub.textContent = zoneLabel;
+            li.append(top, sub);
+            return li;
+        }
+
+        // Preload last ~15
+        fetch('/api/events/recent?limit=15')
+            .then(r => r.json())
+            .then(items => { (Array.isArray(items) ? items : (items?.items || [])).forEach(e => ul.appendChild(renderItem(e))); })
+            .catch(err => console.error('recent fetch failed:', err));
+
+        // Live updates
+        socket.on('event', e => {
+            ul.prepend(renderItem(e));
+            while (ul.children.length > 200) ul.removeChild(ul.lastChild);
+        });
+    });
+</script>

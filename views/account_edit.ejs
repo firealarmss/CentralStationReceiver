@@ -1,0 +1,67 @@
+<h1><%= isNew ? 'New Account' : ('Edit ' + account.id) %></h1>
+
+<form method="post" action="/accounts/save" class="form">
+    <label>Account Number (4 digits)
+        <input name="id" maxlength="4" pattern="\d{4}" value="<%= account.id %>" <%= isNew ? '' : 'readonly' %> required>
+    </label>
+
+    <label>Account Name
+        <input name="name" value="<%= account.name %>" placeholder="Customer Name">
+    </label>
+
+    <label class="checkbox">
+        <input type="checkbox" name="enabled" <%= account.enabled ? 'checked' : '' %>>
+        Enabled (place calls when events arrive)
+    </label>
+
+    <label>Phone numbers to call (one per line or comma-separated)
+        <textarea name="toPhones" rows="4" placeholder="+1..., +1..."><%= (account.toPhones || []).join('\n') %></textarea>
+    </label>
+
+    <fieldset>
+        <legend>Rules</legend>
+        <label class="checkbox">
+            <input type="checkbox" name="onlyTriggered" <%= (account.options && account.options.onlyTriggered) ? 'checked' : '' %>>
+            Call only on TRIGGERED (skip RESTORED)
+        </label>
+    </fieldset>
+
+    <fieldset>
+        <legend>Notifications</legend>
+
+        <label class="checkbox">
+            <input type="checkbox" name="callEnabled" <%= (account.notify && account.notify.callEnabled) ? 'checked' : '' %> >
+            Enable Phone Calls
+        </label>
+        <p class="help">Uses the "Phone numbers to call" list above.</p>
+
+        <label class="checkbox">
+            <input type="checkbox" name="smsEnabled" <%= (account.notify && account.notify.smsEnabled) ? 'checked' : '' %> >
+            Enable Text/SMS
+        </label>
+        <label>SMS numbers (one per line or comma-separated)
+            <textarea name="textNumbers" rows="3" placeholder="+1..., +1..."><%= (account.textNumbers || []).join('\n') %></textarea>
+        </label>
+
+        <label class="checkbox">
+            <input type="checkbox" name="webhookEnabled" <%= (account.notify && account.notify.webhookEnabled) ? 'checked' : '' %> >
+            Enable Discord Webhook
+        </label>
+        <label>Discord Webhook URL
+            <input name="webhookUrl" value="<%= (account.notify && account.notify.webhookUrl) || '' %>" placeholder="https://discord.com/api/webhooks/..." />
+        </label>
+    </fieldset>
+
+    <fieldset>
+        <legend>Zone Aliases</legend>
+        <p class="help">
+            One per line as <code>ZONE=Name</code>, e.g. <code>160=Bedroom Pull Station</code>
+        </p>
+        <textarea name="zoneAliases" rows="6" placeholder="160=Bedroom Pull Station&#10;5=Front Door"><%= (Object.keys(account.zones || {}).length ? Object.entries(account.zones).sort((a,b)=>Number(a[0])-Number(b[0])).map(([k,v]) => `${k}=${v}`).join('\n') : '') %></textarea>
+    </fieldset>
+
+    <div class="actions">
+        <button class="btn primary" type="submit">Save</button>
+        <a class="btn" href="/accounts">Cancel</a>
+    </div>
+</form>

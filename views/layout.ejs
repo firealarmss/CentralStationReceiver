@@ -1,0 +1,47 @@
+    <!doctype html>
+    <html>
+    <head>
+        <meta charset="utf-8" />
+        <title><%= typeof title !== 'undefined' ? title : 'Alarm Monitor' %></title>
+        <link rel="stylesheet" href="/style.css" />
+
+        <script src="/socket.io/socket.io.js"></script>
+        <script>
+            window.__SOCKET__ = window.__SOCKET__ || io();
+        </script>
+    </head>
+
+    <body>
+    <header class="topbar">
+        <div class="brand">
+            <img src="/logo.svg" alt="" onerror="this.style.display='none'">
+            <span>Central Station</span>
+            <span class="socket-dot" id="sockdot" title="Socket status"></span>
+        </div>
+        <nav>
+            <a href="/">Live</a>
+            <a href="/accounts">Accounts</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <%- body %>
+    </main>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        (function () {
+            const dot = document.getElementById('sockdot');
+            const s = window.__SOCKET__;
+            if (!dot || !s) return;
+            const set = ok => {
+                dot.classList.toggle('socket-up', ok);
+                dot.classList.toggle('socket-down', !ok);
+            };
+            set(s.connected);
+            s.on('connect', () => set(true));
+            s.on('disconnect', () => set(false));
+        })();
+    </script>
+</body>
+</html>

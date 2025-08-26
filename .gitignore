@@ -1,0 +1,61 @@
+# Node.js dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Logs
+logs
+*.log
+*.log.*
+log/
+out/
+*.out
+*.gz
+
+# Coverage / testing
+coverage/
+.nyc_output/
+.vscode-test/
+
+# Environment variables
+.env
+.env.test
+.env.development.local
+.env.production.local
+.env.local
+
+# Data directories
+data/*.json
+!data/.gitkeep   # keep an empty placeholder if needed
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDEs and editors
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Build artifacts (if any future build steps are added)
+dist/
+build/
+tmp/
+.cache/
+
+# Misc
+*.tgz
+*.bak
+*.orig
